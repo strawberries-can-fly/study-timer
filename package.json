@@ -10,7 +10,7 @@
   "build": {
     "appId": "com.study.timer",
     "productName": "Study Timer",
-    "files": ["main.js", "index.html", "package.json", "icon.png"],
+    "files": ["main.js", "preload.js", "index.html", "package.json", "icon.png"],
     "win": { "target": "portable", "icon": "build/icon.ico" }
   },
   "devDependencies": {

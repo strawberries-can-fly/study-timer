@@ -34,21 +34,30 @@
 
   /* Frameless window: the top strip drags the window; buttons inside it stay clickable */
   .topbar { -webkit-app-region: drag; }
-  .modes, .close { -webkit-app-region: no-drag; }
-  .close {
+  .modes, .winbtns { -webkit-app-region: no-drag; }
+  .winbtns {
     position: absolute;
     top: 12px;
     right: 12px;
-    border: none;
-    background: transparent;
-    color: #a78bfa;
-    font-size: 16px;
-    padding: 2px 8px;
+    display: flex;
+    gap: 4px;
     opacity: 0;
     transition: opacity .2s;
   }
-  .topbar:hover .close { opacity: 1; }
-  .close:hover { color: #fff; background: transparent; }
+  .topbar:hover .winbtns { opacity: 1; }
+  .winbtns button {
+    border: none;
+    background: transparent;
+    color: #a78bfa;
+    font-size: 14px;
+    width: 32px;
+    height: 26px;
+    padding: 0;
+    border-radius: 6px;
+    line-height: 1;
+  }
+  .winbtns button:hover { color: #fff; background: #1a0b2e; }
+  .winbtns .close:hover { background: #7e22ce; }
 
   #display {
     font-size: clamp(56px, 13vw, 120px);
@@ -111,7 +120,11 @@
       <button id="modeStopwatch">Stopwatch</button>
       <button id="modeClock">Clock</button>
     </div>
-    <button id="close" class="close" title="Close">✕</button>
+    <div class="winbtns">
+      <button id="minimize" title="Minimize">&#8212;</button>
+      <button id="maximize" title="Maximize">&#9633;</button>
+      <button id="close" class="close" title="Close">&#10005;</button>
+    </div>
   </div>
 
   <div id="display">25:00.00</div>
@@ -278,7 +291,13 @@
   modeStopwatch.addEventListener("click", () => setMode("stopwatch"));
   modeClock.addEventListener("click", () => setMode("clock"));
 
-  document.getElementById("close").addEventListener("click", () => window.close());
+  // Window controls go through the preload bridge to the main process
+  const win = window.winControls;
+  if (win) {
+    document.getElementById("minimize").addEventListener("click", () => win.minimize());
+    document.getElementById("maximize").addEventListener("click", () => win.maximize());
+    document.getElementById("close").addEventListener("click", () => win.close());
+  }
 
   document.addEventListener("keydown", e => {
     if (e.code === "Space" && mode !== "clock") { e.preventDefault(); mainBtn.click(); }
