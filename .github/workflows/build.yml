@@ -17,6 +17,10 @@ jobs:
         with:
           node-version: 20
       - run: npm install
+      - name: Set version from run number
+        run: node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version='1.0.'+process.env.RUN;fs.writeFileSync('package.json',JSON.stringify(p,null,2))"
+        env:
+          RUN: ${{ github.run_number }}
       - run: npm run dist
       - uses: actions/upload-artifact@v4
         with:
@@ -25,6 +29,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Study Timer build ${{ github.run_number }}
+          name: Study Timer v1.0.${{ github.run_number }}
           files: dist/*.exe
           make_latest: true
