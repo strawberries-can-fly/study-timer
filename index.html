@@ -109,6 +109,7 @@
     <div class="modes">
       <button id="modeTimer" class="active">Timer</button>
       <button id="modeStopwatch">Stopwatch</button>
+      <button id="modeClock">Clock</button>
     </div>
     <button id="close" class="close" title="Close">✕</button>
   </div>
@@ -139,8 +140,11 @@
   const presetBtns = presets.querySelectorAll("button");
   const modeTimer = document.getElementById("modeTimer");
   const modeStopwatch = document.getElementById("modeStopwatch");
+  const modeClock = document.getElementById("modeClock");
+  const bottombar = document.querySelector(".bottombar");
+  let clockId = null;
 
-  let mode = "timer";             // "timer" counts down, "stopwatch" counts up
+  let mode = "timer";             // "timer" counts down, "stopwatch" counts up, "clock" shows the time of day
   let totalMs = 25 * 60 * 1000;   // timer length
   let baseMs = totalMs;           // time before the current run started
   let startPerf = 0;              // performance.now() when the current run started
@@ -229,11 +233,30 @@
     render();
   }
 
+  // Clock mode: plain time of day, no controls
+  function showClock() {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    display.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+  }
+
   function setMode(next) {
     pause();
     mode = next;
     modeTimer.classList.toggle("active", mode === "timer");
     modeStopwatch.classList.toggle("active", mode === "stopwatch");
+    modeClock.classList.toggle("active", mode === "clock");
+
+    if (mode === "clock") {
+      bottombar.classList.add("hidden");
+      showClock();
+      clockId = setInterval(showClock, 250);
+      return;
+    }
+
+    clearInterval(clockId);
+    clockId = null;
+    bottombar.classList.remove("hidden");
     presets.classList.toggle("hidden", mode !== "timer");
     baseMs = mode === "timer" ? totalMs : 0;
     display.classList.remove("done");
@@ -253,12 +276,13 @@
 
   modeTimer.addEventListener("click", () => setMode("timer"));
   modeStopwatch.addEventListener("click", () => setMode("stopwatch"));
+  modeClock.addEventListener("click", () => setMode("clock"));
 
   document.getElementById("close").addEventListener("click", () => window.close());
 
   document.addEventListener("keydown", e => {
-    if (e.code === "Space") { e.preventDefault(); mainBtn.click(); }
-    if (e.key === "r" || e.key === "R") resetBtn.click();
+    if (e.code === "Space" && mode !== "clock") { e.preventDefault(); mainBtn.click(); }
+    if ((e.key === "r" || e.key === "R") && mode !== "clock") resetBtn.click();
   });
 
   render();
